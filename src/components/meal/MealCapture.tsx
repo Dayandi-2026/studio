@@ -22,6 +22,17 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      // 50MB limit (50 * 1024 * 1024 bytes)
+      const maxSize = 50 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast({
+          variant: "destructive",
+          title: "File too large",
+          description: "Please upload an image smaller than 50MB.",
+        });
+        return;
+      }
+
       const reader = new FileReader();
       reader.onloadend = () => {
         setImage(reader.result as string);
@@ -120,7 +131,7 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
           </div>
           <p className="font-bold text-lg text-primary">Snap or Upload Meal</p>
           <p className="text-xs text-muted-foreground mt-2 text-center px-8 opacity-70">
-            Take a photo or choose from your gallery for instant AI analysis of oil, sugar, and dairy impact.
+            Take a photo or choose from your gallery (max 50MB) for instant AI analysis.
           </p>
           <input 
             type="file" 
