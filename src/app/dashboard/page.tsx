@@ -97,6 +97,11 @@ export default function Dashboard() {
       </header>
 
       <main className="px-6 pt-6 space-y-8 max-w-4xl mx-auto">
+        <section className="grid md:grid-cols-2 gap-6">
+          <HealthScore score={currentInsight?.healthScore || 100} />
+          <InsightsCard insight={currentInsight || null} />
+        </section>
+
         {profile?.gender === 'Female' && (
           <section className="bg-gradient-to-br from-rose-50 to-white p-6 rounded-[2.5rem] shadow-sm border border-rose-100 space-y-6 relative overflow-hidden">
             <div className="flex items-center justify-between relative z-10">
@@ -182,11 +187,6 @@ export default function Dashboard() {
             <Heart size={150} className="absolute -right-20 -bottom-20 text-rose-100/50 -rotate-12 z-0" />
           </section>
         )}
-
-        <section className="grid md:grid-cols-2 gap-6">
-          <HealthScore score={currentInsight?.healthScore || 100} />
-          <InsightsCard insight={currentInsight || null} />
-        </section>
 
         <section className="space-y-4">
           <div className="flex justify-between items-center">
