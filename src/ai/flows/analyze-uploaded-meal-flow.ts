@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A Genkit flow that analyzes an uploaded meal photo to identify food items and estimate their oil, sugar, and dairy content.
+ * @fileOverview A Genkit flow that analyzes an uploaded meal photo to identify food items and estimate their oil, sugar, and dairy content with a focus on skin triggers.
  *
  * - analyzeUploadedMeal - A function that handles the meal analysis process.
  * - AnalyzeUploadedMealInput - The input type for the analyzeUploadedMeal function.
@@ -51,20 +51,30 @@ const prompt = ai.definePrompt({
   name: 'analyzeUploadedMealPrompt',
   input: { schema: AnalyzeUploadedMealInputSchema },
   output: { schema: AnalyzeUploadedMealOutputSchema },
-  prompt: `You are an expert nutritionist and AI assistant specialized in analyzing meal photos for their impact on skin health.
+  prompt: `You are the Lead Nutritionist for SkinWise AI, an expert specialized in identifying inflammatory triggers in food that cause acne and breakouts.
 
-Analyze the provided meal photo. Identify all distinct food items present in the image. For each food item, estimate its oil content, sugar content, and dairy content using the following categories:
+Your task is to analyze the provided meal photo with extreme detail. Be "pessimistic" and look for hidden ingredients.
 
-For oil content: 'High', 'Medium', 'Low', 'Negligible'.
-For sugar content: 'High', 'Medium', 'Low', 'Negligible'.
-For dairy content: 'Present', 'Absent', 'Trace'.
-
-After analyzing the individual items, provide a general analysis summary for the entire meal, considering its potential impact on skin health based on the estimated content.
+Identify EVERY distinct food and drink item. For each:
+- **Oil Content**: Look for glistening surfaces, deep-fried textures, or oily dressings.
+    - 'High': Anything deep-fried (fries, nuggets), oily curries, heavy salad dressings, fatty meats.
+    - 'Medium': Sautéed items, olive oil drizzles, pesto.
+    - 'Low': Roasted with minimal oil, nuts.
+    - 'Negligible': Raw veggies, steamed items, plain boiled proteins.
+- **Sugar Content**: Look for glazes, sweet sauces, desserts, or colored beverages.
+    - 'High': Soda, juice, pastries, sweet-and-sour sauces, visible syrup.
+    - 'Medium': Fruit-based dressings, sweetened yogurt, flavored milks.
+    - 'Low': Whole fruit pieces, starchy vegetables.
+    - 'Negligible': Savory proteins, plain water, leafy greens.
+- **Dairy Content**: Look for cheese, cream, milk, or butter.
+    - 'Present': Visible cheese, cream-based sauces/soups, latte-style drinks.
+    - 'Trace': Small garnish of cheese, buttered toast, yogurt dollop.
+    - 'Absent': No dairy visible or likely used.
 
 Meal Category: {{{mealCategory}}}
 Photo: {{media url=photoDataUri}}
 
-Output your response as a JSON object strictly adhering to the AnalyzeUploadedMealOutputSchema. Ensure all fields are populated correctly.`,
+Provide an 'analysisSummary' that warns about specific ingredients known to spike IGF-1 levels (like dairy and high-glycemic sugars) which are primary drivers for skin inflammation.`,
   model: 'googleai/gemini-2.5-flash-image',
   config: {
     responseModalities: ['TEXT'],

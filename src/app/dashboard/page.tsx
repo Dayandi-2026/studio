@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
@@ -75,13 +74,27 @@ export default function Dashboard() {
               healthIssues: profile.healthIssues,
               menstrualCycleStatus: profile.menstrualCycleStatus === 'none' ? undefined : (profile.menstrualCycleStatus as any),
             },
-            dailyMealsAnalysis: todayMeals.map(m => ({
-              mealType: m.category,
-              foodItems: m.foodItems.map(f => f.name),
-              oilContent: 'unknown' as any,
-              sugarContent: 'unknown' as any,
-              dairyContent: 'unknown' as any,
-            })),
+            dailyMealsAnalysis: todayMeals.map(m => {
+              // Aggregate meal content for the AI engine
+              const hasHighOil = m.foodItems.some(f => f.oilContentEstimate === 'High');
+              const hasMedOil = m.foodItems.some(f => f.oilContentEstimate === 'Medium');
+              const oil = hasHighOil ? 'high' : (hasMedOil ? 'medium' : 'low');
+
+              const hasHighSugar = m.foodItems.some(f => f.sugarContentEstimate === 'High');
+              const hasMedSugar = m.foodItems.some(f => f.sugarContentEstimate === 'Medium');
+              const sugar = hasHighSugar ? 'high' : (hasMedSugar ? 'medium' : 'low');
+
+              const hasDairy = m.foodItems.some(f => f.dairyContentEstimate === 'Present');
+              const dairy = hasDairy ? 'high' : 'low';
+
+              return {
+                mealType: m.category,
+                foodItems: m.foodItems.map(f => f.name),
+                oilContent: oil as any,
+                sugarContent: sugar as any,
+                dairyContent: dairy as any,
+              };
+            }),
           });
 
           const baseScore = 95;
