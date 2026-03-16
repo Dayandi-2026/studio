@@ -76,7 +76,7 @@ Meal Category: {{{mealCategory}}}
 Photo: {{media url=photoDataUri}}
 
 Provide an 'analysisSummary' that warns about specific ingredients known to spike IGF-1 levels (like dairy and high-glycemic sugars) which are primary drivers for skin inflammation.`,
-  model: 'googleai/gemini-2.0-flash',
+  model: 'googleai/gemini-2.5-flash',
   config: {
     responseModalities: ['TEXT'],
   },
