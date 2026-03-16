@@ -33,4 +33,8 @@ export interface DailyInsight {
   riskAssessment: string;
   portionControlRecommendations: string;
   healthScore: number;
+  oilPercentage?: number;
+  sugarPercentage?: number;
+  dairyPercentage?: number;
+  pimpleRisk?: number;
 }
