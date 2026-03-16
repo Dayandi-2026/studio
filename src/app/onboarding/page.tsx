@@ -82,7 +82,7 @@ export default function OnboardingPage() {
                 <Input 
                   id="age" 
                   type="number" 
-                  value={formData.age || ''} 
+                  value={formData.age === 0 ? '' : formData.age} 
                   onChange={(e) => {
                     const val = parseInt(e.target.value);
                     setFormData({...formData, age: isNaN(val) ? 0 : val});
@@ -95,7 +95,7 @@ export default function OnboardingPage() {
                 <Input 
                   id="weight" 
                   type="number" 
-                  value={formData.weight || ''} 
+                  value={formData.weight === 0 ? '' : formData.weight} 
                   onChange={(e) => {
                     const val = parseInt(e.target.value);
                     setFormData({...formData, weight: isNaN(val) ? 0 : val});

@@ -7,14 +7,14 @@ import { InsightsCard } from '@/components/dashboard/InsightsCard';
 import { WeeklyChart } from '@/components/dashboard/WeeklyChart';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
-import { Calendar, Plus, ChevronRight, LayoutList } from 'lucide-react';
+import { Calendar, Plus, ChevronRight, LayoutList, Leaf, Heart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { receivePersonalizedSkinInsights } from '@/ai/flows/receive-personalized-skin-insights';
 import type { DailyInsight } from '@/lib/types';
 import Image from 'next/image';
 
 export default function Dashboard() {
-  const { profile, meals, insights, saveDailyInsight } = useSkinwiseStore();
+  const { profile, meals, insights, saveDailyInsight, saveProfile } = useSkinwiseStore();
   const router = useRouter();
   const [activeDate] = useState(new Date().toLocaleDateString());
   const [generatingInsights, setGeneratingInsights] = useState(false);
@@ -38,13 +38,12 @@ export default function Dashboard() {
             dailyMealsAnalysis: todayMeals.map(m => ({
               mealType: m.category,
               foodItems: m.foodItems.map(f => f.name),
-              oilContent: 'unknown' as any, // Simple mapping for demo
+              oilContent: 'unknown' as any,
               sugarContent: 'unknown' as any,
               dairyContent: 'unknown' as any,
             })),
           });
 
-          // Mock score generation for demo based on count and category
           const baseScore = 85;
           const mealPenalty = todayMeals.length * 2;
           const finalScore = Math.max(0, Math.min(100, baseScore - mealPenalty));
@@ -81,6 +80,32 @@ export default function Dashboard() {
       </header>
 
       <main className="px-6 pt-6 space-y-8 max-w-4xl mx-auto">
+        {profile?.gender === 'Female' && (
+          <section className="bg-white p-6 rounded-3xl shadow-sm border border-border">
+            <div className="flex items-center gap-2 mb-4">
+              <Heart className="text-rose-500" size={18} />
+              <h3 className="text-sm font-semibold">Current Cycle Phase (Optional)</h3>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: 'On Period', value: 'on period' },
+                { label: 'Coming Soon', value: 'close to period' },
+                { label: 'Finished', value: 'finished period' },
+                { label: 'Prefer not to say', value: 'none' }
+              ].map(p => (
+                <Button
+                  key={p.value}
+                  variant={profile.menstrualCycleStatus === p.value ? 'default' : 'outline'}
+                  className="rounded-full h-9 px-4 text-xs transition-all"
+                  onClick={() => saveProfile({ ...profile, menstrualCycleStatus: p.value as any })}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="grid md:grid-cols-2 gap-6">
           <HealthScore score={currentInsight?.healthScore || 100} />
           <InsightsCard insight={currentInsight || null} />
