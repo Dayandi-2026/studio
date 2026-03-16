@@ -86,6 +86,10 @@ export default function Dashboard() {
       
       <header className="px-6 pt-8 pb-4 flex justify-between items-center bg-white/50 backdrop-blur-md sticky top-0 z-10 border-b md:bg-transparent md:border-none md:pt-12">
         <div>
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <Leaf size={14} className="text-primary fill-primary/20" />
+            <span className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">SkinWise AI</span>
+          </div>
           <h1 className="text-2xl font-bold font-headline">Hi, {profile?.gender === 'Female' ? 'Glowing Lady' : 'Health Seeker'}</h1>
           <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
             <CalendarIcon size={14} /> Today, {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
