@@ -3,11 +3,11 @@
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Camera, Upload, Loader2, Check, X, Info } from 'lucide-react';
+import { Camera, Loader2, Check, X, Info, Coffee, Sun, Moon, Utensils } from 'lucide-react';
 import { analyzeUploadedMeal, type AnalyzeUploadedMealOutput } from '@/ai/flows/analyze-uploaded-meal-flow';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 interface MealCaptureProps {
   onSuccess: (data: AnalyzeUploadedMealOutput & { photoUri: string, category: string }) => void;
@@ -57,32 +57,65 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
     }
   };
 
+  const categories = [
+    { id: 'Breakfast', icon: Coffee, label: 'Breakfast' },
+    { id: 'Lunch', icon: Sun, label: 'Lunch' },
+    { id: 'Dinner', icon: Moon, label: 'Dinner' },
+    { id: 'Other', icon: Utensils, label: 'Other' },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3">
-        <label className="text-sm font-semibold">Is this meal for breakfast, lunch, dinner or other?</label>
-        <Select value={category} onValueChange={(v: any) => setCategory(v)}>
-          <SelectTrigger className="h-12 rounded-xl">
-            <SelectValue placeholder="Select Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="Breakfast">Breakfast</SelectItem>
-            <SelectItem value="Lunch">Lunch</SelectItem>
-            <SelectItem value="Dinner">Dinner</SelectItem>
-            <SelectItem value="Other">Other</SelectItem>
-          </SelectContent>
-        </Select>
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <label className="text-sm font-bold text-center block text-muted-foreground uppercase tracking-widest">
+          Which meal is this?
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          {categories.map((item) => {
+            const Icon = item.icon;
+            const isSelected = category === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setCategory(item.id as any)}
+                className={cn(
+                  "flex flex-col items-center justify-center p-5 rounded-[2rem] border-2 transition-all duration-300 gap-2 group relative overflow-hidden",
+                  isSelected 
+                    ? "border-primary bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]" 
+                    : "border-border bg-white hover:border-primary/30 text-muted-foreground hover:bg-primary/5"
+                )}
+              >
+                <Icon 
+                  size={28} 
+                  className={cn(
+                    "transition-transform group-hover:rotate-12 duration-300", 
+                    isSelected ? "text-white" : "text-primary"
+                  )} 
+                />
+                <span className="text-xs font-bold tracking-tight">{item.label}</span>
+                {isSelected && (
+                  <div className="absolute top-2 right-2">
+                    <Check size={12} className="text-white opacity-60" />
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {!image ? (
         <div 
           onClick={() => fileInputRef.current?.click()}
-          className="border-2 border-dashed border-primary/20 rounded-2xl h-64 flex flex-col items-center justify-center bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors"
+          className="group border-2 border-dashed border-primary/20 rounded-[2.5rem] h-72 flex flex-col items-center justify-center bg-primary/5 cursor-pointer hover:bg-primary/10 transition-all duration-500 hover:border-primary/40 shadow-sm hover:shadow-inner"
         >
-          <Camera size={48} className="text-primary mb-4" />
-          <p className="font-medium">Tap to snap or upload meal</p>
-          <p className="text-xs text-muted-foreground mt-1 text-center px-4">
-            Upload a clear photo of your meal for accurate AI analysis.
+          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center text-primary shadow-lg mb-6 group-hover:scale-110 transition-transform duration-500">
+            <Camera size={40} />
+          </div>
+          <p className="font-bold text-lg text-primary">Capture Your Meal</p>
+          <p className="text-xs text-muted-foreground mt-2 text-center px-8 opacity-70">
+            Snap a photo for instant AI analysis of oil, sugar, and dairy impact.
           </p>
           <input 
             type="file" 
@@ -94,37 +127,41 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="relative rounded-2xl overflow-hidden aspect-video bg-muted group">
-            <Image src={image} alt="Meal preview" fill className="object-cover" />
-            <Button 
-              size="icon" 
-              variant="destructive" 
-              className="absolute top-2 right-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-              onClick={() => setImage(null)}
-            >
-              <X size={18} />
-            </Button>
+          <div className="relative rounded-[2.5rem] overflow-hidden aspect-video bg-muted group shadow-2xl">
+            <Image src={image} alt="Meal preview" fill className="object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+               <Button 
+                size="sm" 
+                variant="destructive" 
+                className="rounded-full gap-2 px-4 shadow-xl"
+                onClick={() => setImage(null)}
+              >
+                <X size={16} /> Retake Photo
+              </Button>
+            </div>
           </div>
 
           <Button 
-            className="w-full h-14 rounded-2xl text-lg gap-2 shadow-lg" 
+            className="w-full h-16 rounded-[2rem] text-lg font-bold gap-3 shadow-xl shadow-primary/20 transition-all active:scale-95" 
             disabled={analyzing}
             onClick={handleAnalyze}
           >
             {analyzing ? (
-              <><Loader2 className="animate-spin" /> Analyzing Content...</>
+              <><Loader2 className="animate-spin" /> Analyzing Your Glow...</>
             ) : (
-              <><Check size={20} /> Identify Food & Skin Impact</>
+              <><Check size={24} /> Identify & Predict Impact</>
             )}
           </Button>
         </div>
       )}
 
-      <Card className="bg-secondary/20 border-none rounded-2xl">
-        <CardContent className="p-4 flex gap-3 text-sm">
-          <Info size={20} className="text-primary shrink-0" />
-          <p className="text-muted-foreground">
-            Our AI analyzes oil, sugar, and dairy content to predict impact on your specific skin type.
+      <Card className="bg-secondary/30 border-none rounded-[2rem] overflow-hidden">
+        <CardContent className="p-5 flex gap-4 text-sm items-center">
+          <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary shrink-0">
+            <Info size={20} />
+          </div>
+          <p className="text-muted-foreground font-medium leading-tight">
+            Our AI analyzes content based on your <span className="text-primary font-bold">unique skin profile</span> for precise results.
           </p>
         </CardContent>
       </Card>
