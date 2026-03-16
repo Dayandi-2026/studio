@@ -7,10 +7,14 @@ import { InsightsCard } from '@/components/dashboard/InsightsCard';
 import { WeeklyChart } from '@/components/dashboard/WeeklyChart';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
-import { Calendar, Plus, ChevronRight, LayoutList, Leaf, Heart } from 'lucide-react';
+import { Calendar as CalendarIcon, Plus, ChevronRight, LayoutList, Leaf, Heart, Bell } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { receivePersonalizedSkinInsights } from '@/ai/flows/receive-personalized-skin-insights';
 import Image from 'next/image';
+import { format, addDays, differenceInDays } from 'date-fns';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
 
 export default function Dashboard() {
   const { profile, meals, insights, saveDailyInsight, saveProfile } = useSkinwiseStore();
@@ -62,6 +66,20 @@ export default function Dashboard() {
     generateInsights();
   }, [todayMeals, currentInsight, profile, activeDate, saveDailyInsight, generatingInsights]);
 
+  const getCycleReminder = () => {
+    if (!profile?.lastPeriodDate) return null;
+    
+    const lastDate = new Date(profile.lastPeriodDate);
+    const nextDate = addDays(lastDate, 28);
+    const daysLeft = differenceInDays(nextDate, new Date());
+    
+    if (daysLeft < 0) return "Time to log your new cycle start date!";
+    if (daysLeft === 0) return "Your period is likely starting today. Take care!";
+    return `Your next period is likely starting in about ${daysLeft} days.`;
+  };
+
+  const cycleReminder = getCycleReminder();
+
   return (
     <div className="min-h-screen bg-background pb-12">
       <Navbar />
@@ -70,7 +88,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-2xl font-bold font-headline">Hi, {profile?.gender === 'Female' ? 'Glowing Lady' : 'Health Seeker'}</h1>
           <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
-            <Calendar size={14} /> Today, {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            <CalendarIcon size={14} /> Today, {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
           </p>
         </div>
         <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary">
@@ -80,27 +98,68 @@ export default function Dashboard() {
 
       <main className="px-6 pt-6 space-y-8 max-w-4xl mx-auto">
         {profile?.gender === 'Female' && (
-          <section className="bg-white p-6 rounded-3xl shadow-sm border border-border">
-            <div className="flex items-center gap-2 mb-4">
+          <section className="bg-white p-6 rounded-3xl shadow-sm border border-border space-y-6">
+            <div className="flex items-center gap-2">
               <Heart className="text-rose-500" size={18} />
               <h3 className="text-sm font-semibold">Monthly Status of Menstrual Cycle</h3>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {[
-                { label: 'On Period', value: 'on period' },
-                { label: 'Coming Soon', value: 'close to period' },
-                { label: 'Finished', value: 'finished period' },
-                { label: 'Prefer not to say', value: 'none' }
-              ].map(p => (
-                <Button
-                  key={p.value}
-                  variant={profile.menstrualCycleStatus === p.value ? 'default' : 'outline'}
-                  className="rounded-full h-9 px-4 text-xs transition-all"
-                  onClick={() => saveProfile({ ...profile, menstrualCycleStatus: p.value as any })}
-                >
-                  {p.label}
-                </Button>
-              ))}
+            
+            <div className="space-y-4">
+              <div className="flex flex-col gap-2">
+                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Current Phase</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { label: 'On Period', value: 'on period' },
+                    { label: 'Coming Soon', value: 'close to period' },
+                    { label: 'Finished', value: 'finished period' },
+                    { label: 'Prefer not to say', value: 'none' }
+                  ].map(p => (
+                    <Button
+                      key={p.value}
+                      variant={profile.menstrualCycleStatus === p.value ? 'default' : 'outline'}
+                      className="rounded-full h-9 px-4 text-xs transition-all"
+                      onClick={() => saveProfile({ ...profile, menstrualCycleStatus: p.value as any })}
+                    >
+                      {p.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 pt-2 border-t border-border">
+                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Last Period Start Date</p>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal rounded-2xl h-11 border-primary/20",
+                        !profile.lastPeriodDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
+                      {profile.lastPeriodDate ? format(profile.lastPeriodDate, "PPP") : <span>When did it start?</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0 rounded-2xl" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={profile.lastPeriodDate ? new Date(profile.lastPeriodDate) : undefined}
+                      onSelect={(date) => saveProfile({ ...profile, lastPeriodDate: date?.getTime() })}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              {cycleReminder && (
+                <div className="bg-rose-50 p-4 rounded-2xl flex items-start gap-3 border border-rose-100 animate-in fade-in slide-in-from-top-2">
+                  <Bell size={18} className="text-rose-500 shrink-0 mt-0.5" />
+                  <p className="text-xs text-rose-700 font-medium leading-relaxed">
+                    {cycleReminder}
+                  </p>
+                </div>
+              )}
             </div>
           </section>
         )}

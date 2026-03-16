@@ -9,6 +9,7 @@ export interface UserProfileData {
   healthIssues: HealthIssue[];
   gender: 'Male' | 'Female' | 'Other';
   menstrualCycleStatus?: MenstrualStatus;
+  lastPeriodDate?: number;
   isOnboarded: boolean;
 }
 
