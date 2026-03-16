@@ -59,6 +59,21 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
 
   return (
     <div className="space-y-6">
+      <div className="grid gap-3">
+        <label className="text-sm font-semibold">Is this meal for breakfast, lunch, dinner or other?</label>
+        <Select value={category} onValueChange={(v: any) => setCategory(v)}>
+          <SelectTrigger className="h-12 rounded-xl">
+            <SelectValue placeholder="Select Category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="Breakfast">Breakfast</SelectItem>
+            <SelectItem value="Lunch">Lunch</SelectItem>
+            <SelectItem value="Dinner">Dinner</SelectItem>
+            <SelectItem value="Other">Other</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       {!image ? (
         <div 
           onClick={() => fileInputRef.current?.click()}
@@ -91,23 +106,8 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
             </Button>
           </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm font-medium">Meal Category</label>
-            <Select value={category} onValueChange={(v: any) => setCategory(v)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Breakfast">Breakfast</SelectItem>
-                <SelectItem value="Lunch">Lunch</SelectItem>
-                <SelectItem value="Dinner">Dinner</SelectItem>
-                <SelectItem value="Other">Other</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
           <Button 
-            className="w-full h-12 rounded-xl text-lg gap-2" 
+            className="w-full h-14 rounded-2xl text-lg gap-2 shadow-lg" 
             disabled={analyzing}
             onClick={handleAnalyze}
           >
@@ -120,11 +120,11 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
         </div>
       )}
 
-      <Card className="bg-secondary/20 border-none">
+      <Card className="bg-secondary/20 border-none rounded-2xl">
         <CardContent className="p-4 flex gap-3 text-sm">
           <Info size={20} className="text-primary shrink-0" />
           <p className="text-muted-foreground">
-            Our AI analyzes oil, sugar, and dairy content to predict impact on your specific skin type ({'Oily'}).
+            Our AI analyzes oil, sugar, and dairy content to predict impact on your specific skin type.
           </p>
         </CardContent>
       </Card>
