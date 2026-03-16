@@ -22,13 +22,13 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // 4MB limit for better server action compatibility
-      const maxSize = 4 * 1024 * 1024;
+      // Updated to 25MB limit as requested
+      const maxSize = 25 * 1024 * 1024;
       if (file.size > maxSize) {
         toast({
           variant: "destructive",
           title: "File too large",
-          description: "Please upload an image smaller than 4MB for faster analysis.",
+          description: "Please upload an image smaller than 25MB.",
         });
         return;
       }
@@ -61,7 +61,7 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
       toast({
         variant: "destructive",
         title: "Analysis Failed",
-        description: error.message || "Could not analyze the image. Please try a smaller photo or check your connection.",
+        description: error.message || "Could not analyze the image. Please try again or check your connection.",
       });
     } finally {
       setAnalyzing(false);
@@ -131,7 +131,7 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
           </div>
           <p className="font-bold text-lg text-primary">Snap or Upload Meal</p>
           <p className="text-xs text-muted-foreground mt-2 text-center px-8 opacity-70">
-            Take a photo or choose from your gallery (max 4MB) for instant AI analysis.
+            Take a photo or choose from your gallery (max 25MB) for instant AI analysis.
           </p>
           <input 
             type="file" 
