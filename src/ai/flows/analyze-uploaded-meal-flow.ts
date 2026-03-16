@@ -10,8 +10,6 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const maxDuration = 60;
-
 const AnalyzeUploadedMealInputSchema = z.object({
   photoDataUri: z
     .string()
@@ -78,7 +76,7 @@ Meal Category: {{{mealCategory}}}
 Photo: {{media url=photoDataUri}}
 
 Provide an 'analysisSummary' that warns about specific ingredients known to spike IGF-1 levels (like dairy and high-glycemic sugars) which are primary drivers for skin inflammation.`,
-  model: 'googleai/gemini-1.5-flash',
+  model: 'googleai/gemini-2.0-flash',
   config: {
     responseModalities: ['TEXT'],
   },
