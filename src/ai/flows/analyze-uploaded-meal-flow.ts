@@ -10,6 +10,8 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
+export const maxDuration = 60;
+
 const AnalyzeUploadedMealInputSchema = z.object({
   photoDataUri: z
     .string()
