@@ -82,8 +82,11 @@ export default function OnboardingPage() {
                 <Input 
                   id="age" 
                   type="number" 
-                  value={formData.age} 
-                  onChange={(e) => setFormData({...formData, age: parseInt(e.target.value)})}
+                  value={formData.age || ''} 
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value);
+                    setFormData({...formData, age: isNaN(val) ? 0 : val});
+                  }}
                   className="rounded-xl"
                 />
               </div>
@@ -92,8 +95,11 @@ export default function OnboardingPage() {
                 <Input 
                   id="weight" 
                   type="number" 
-                  value={formData.weight} 
-                  onChange={(e) => setFormData({...formData, weight: parseInt(e.target.value)})}
+                  value={formData.weight || ''} 
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value);
+                    setFormData({...formData, weight: isNaN(val) ? 0 : val});
+                  }}
                   className="rounded-xl"
                 />
               </div>
