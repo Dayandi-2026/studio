@@ -27,6 +27,7 @@ const AnalyzeUploadedMealOutputSchema = z.object({
     .array(
       z.object({
         name: z.string().describe('The name of the identified food item.'),
+        ingredientsDetected: z.array(z.string()).describe('Specific ingredients detected or suspected (e.g., "heavy cream", "canola oil", "butter").'),
         oilContentEstimate: z
           .enum(['High', 'Medium', 'Low', 'Negligible'])
           .describe('Estimated oil content (High, Medium, Low, or Negligible).'),
@@ -55,7 +56,7 @@ const prompt = ai.definePrompt({
 
 Your task is to analyze the provided meal photo with extreme detail. Be "pessimistic" and look for hidden ingredients.
 
-Identify EVERY distinct food and drink item. For each:
+For each food item identified, first list the likely ingredients you detect visually. Then, determine:
 - **Oil Content**: Look for glistening surfaces, deep-fried textures, or oily dressings.
     - 'High': Anything deep-fried (fries, nuggets), oily curries, heavy salad dressings, fatty meats.
     - 'Medium': Sautéed items, olive oil drizzles, pesto.
@@ -75,7 +76,7 @@ Meal Category: {{{mealCategory}}}
 Photo: {{media url=photoDataUri}}
 
 Provide an 'analysisSummary' that warns about specific ingredients known to spike IGF-1 levels (like dairy and high-glycemic sugars) which are primary drivers for skin inflammation.`,
-  model: 'googleai/gemini-2.5-flash-image',
+  model: 'googleai/gemini-1.5-flash',
   config: {
     responseModalities: ['TEXT'],
   },

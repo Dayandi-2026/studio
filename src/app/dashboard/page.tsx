@@ -53,7 +53,7 @@ export default function Dashboard() {
     const sugarPercentage = Math.min(100, totalSugar);
     const dairyPercentage = Math.min(100, totalDairy);
 
-    let riskBase = (oilPercentage * 0.5) + (sugarPercentage * 0.3) + (dairyPercentage * 0.2);
+    let riskBase = (oilPercentage * 0.4) + (sugarPercentage * 0.3) + (dairyPercentage * 0.3);
     if (profile?.skinType === 'Oily') riskBase *= 1.2;
     if (profile?.skinType === 'Dry') riskBase *= 0.8;
     const pimpleRisk = Math.min(100, Math.round(riskBase));
@@ -75,7 +75,6 @@ export default function Dashboard() {
               menstrualCycleStatus: profile.menstrualCycleStatus === 'none' ? undefined : (profile.menstrualCycleStatus as any),
             },
             dailyMealsAnalysis: todayMeals.map(m => {
-              // Aggregate meal content for the AI engine
               const hasHighOil = m.foodItems.some(f => f.oilContentEstimate === 'High');
               const hasMedOil = m.foodItems.some(f => f.oilContentEstimate === 'Medium');
               const oil = hasHighOil ? 'high' : (hasMedOil ? 'medium' : 'low');
