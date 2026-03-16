@@ -59,8 +59,6 @@ export default function Dashboard() {
         if (profile?.skinType === 'Dry') riskBase *= 0.8;
         const pimpleRisk = Math.min(100, Math.round(riskBase));
 
-        // Only generate AI flow if we don't have an insight yet for this specific meal count
-        // or if explicitly needed. For simplicity in MVP, we check if it's already there.
         if (!currentInsight) {
           setGeneratingInsights(true);
           try {

@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Camera, Loader2, Check, X, Info, Coffee, Sun, Moon, Utensils } from 'lucide-react';
+import { Camera, Image as ImageIcon, Loader2, Check, X, Info, Coffee, Sun, Moon, Utensils } from 'lucide-react';
 import { analyzeUploadedMeal, type AnalyzeUploadedMealOutput } from '@/ai/flows/analyze-uploaded-meal-flow';
 import { toast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -110,12 +110,17 @@ export function MealCapture({ onSuccess }: MealCaptureProps) {
           onClick={() => fileInputRef.current?.click()}
           className="group border-2 border-dashed border-primary/20 rounded-[2.5rem] h-72 flex flex-col items-center justify-center bg-primary/5 cursor-pointer hover:bg-primary/10 transition-all duration-500 hover:border-primary/40 shadow-sm hover:shadow-inner"
         >
-          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center text-primary shadow-lg mb-6 group-hover:scale-110 transition-transform duration-500">
-            <Camera size={40} />
+          <div className="flex gap-4 mb-6">
+            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-primary shadow-lg group-hover:scale-110 transition-transform duration-500">
+              <Camera size={32} />
+            </div>
+            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-primary shadow-lg group-hover:scale-110 transition-transform duration-500">
+              <ImageIcon size={32} />
+            </div>
           </div>
-          <p className="font-bold text-lg text-primary">Capture Your Meal</p>
+          <p className="font-bold text-lg text-primary">Snap or Upload Meal</p>
           <p className="text-xs text-muted-foreground mt-2 text-center px-8 opacity-70">
-            Snap a photo for instant AI analysis of oil, sugar, and dairy impact.
+            Take a photo or choose from your gallery for instant AI analysis of oil, sugar, and dairy impact.
           </p>
           <input 
             type="file" 
