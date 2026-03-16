@@ -7,7 +7,7 @@ import { InsightsCard } from '@/components/dashboard/InsightsCard';
 import { WeeklyChart } from '@/components/dashboard/WeeklyChart';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
-import { Calendar as CalendarIcon, Plus, ChevronRight, LayoutList, Leaf, Heart, Bell } from 'lucide-react';
+import { Calendar as CalendarIcon, Plus, ChevronRight, LayoutList, Leaf, Heart, Bell, Sparkles, Moon, Sun } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { receivePersonalizedSkinInsights } from '@/ai/flows/receive-personalized-skin-insights';
 import Image from 'next/image';
@@ -98,50 +98,65 @@ export default function Dashboard() {
 
       <main className="px-6 pt-6 space-y-8 max-w-4xl mx-auto">
         {profile?.gender === 'Female' && (
-          <section className="bg-white p-6 rounded-3xl shadow-sm border border-border space-y-6">
-            <div className="flex items-center gap-2">
-              <Heart className="text-rose-500" size={18} />
-              <h3 className="text-sm font-semibold">Monthly Status of Menstrual Cycle</h3>
-            </div>
-            
-            <div className="space-y-4">
-              <div className="flex flex-col gap-2">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Current Phase</p>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { label: 'On Period', value: 'on period' },
-                    { label: 'Coming Soon', value: 'close to period' },
-                    { label: 'Finished', value: 'finished period' },
-                    { label: 'Prefer not to say', value: 'none' }
-                  ].map(p => (
-                    <Button
-                      key={p.value}
-                      variant={profile.menstrualCycleStatus === p.value ? 'default' : 'outline'}
-                      className="rounded-full h-9 px-4 text-xs transition-all"
-                      onClick={() => saveProfile({ ...profile, menstrualCycleStatus: p.value as any })}
-                    >
-                      {p.label}
-                    </Button>
-                  ))}
+          <section className="bg-gradient-to-br from-rose-50 to-white p-6 rounded-[2.5rem] shadow-sm border border-rose-100 space-y-6 relative overflow-hidden">
+            <div className="flex items-center justify-between relative z-10">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-rose-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-rose-200">
+                  <Heart size={20} fill="currentColor" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-rose-950">Monthly Status of Menstrual Cycle</h3>
+                  <p className="text-[10px] text-rose-500 font-bold uppercase tracking-widest mt-0.5">Track & Glow</p>
                 </div>
               </div>
+            </div>
+            
+            <div className="space-y-6 relative z-10">
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: 'On Period', value: 'on period', icon: Sparkles },
+                  { label: 'Coming Soon', value: 'close to period', icon: Sun },
+                  { label: 'Finished', value: 'finished period', icon: Moon },
+                  { label: 'Not Sharing', value: 'none', icon: Heart }
+                ].map(p => {
+                  const Icon = p.icon;
+                  const isSelected = profile.menstrualCycleStatus === p.value;
+                  return (
+                    <button
+                      key={p.value}
+                      onClick={() => saveProfile({ ...profile, menstrualCycleStatus: p.value as any })}
+                      className={cn(
+                        "flex flex-col items-center justify-center p-4 rounded-3xl border-2 transition-all duration-300 gap-1",
+                        isSelected 
+                          ? "bg-rose-500 border-rose-500 text-white shadow-lg shadow-rose-200 scale-[1.02]" 
+                          : "bg-white border-rose-100 text-rose-900 hover:border-rose-300 hover:bg-rose-50"
+                      )}
+                    >
+                      <Icon size={18} className={cn(isSelected ? "text-white" : "text-rose-400")} />
+                      <span className="text-xs font-bold">{p.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-              <div className="flex flex-col gap-2 pt-2 border-t border-border">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Last Period Start Date</p>
+              <div className="flex flex-col gap-3 pt-4 border-t border-rose-100">
+                <p className="text-[10px] text-rose-400 font-bold uppercase tracking-widest flex items-center gap-2">
+                  <CalendarIcon size={12} /> Last Period Start Date
+                </p>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant={"outline"}
                       className={cn(
-                        "w-full justify-start text-left font-normal rounded-2xl h-11 border-primary/20",
+                        "w-full justify-start text-left font-bold rounded-2xl h-12 border-rose-200 bg-white hover:bg-rose-50 hover:text-rose-600 transition-colors",
                         !profile.lastPeriodDate && "text-muted-foreground"
                       )}
                     >
-                      <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
-                      {profile.lastPeriodDate ? format(profile.lastPeriodDate, "PPP") : <span>When did it start?</span>}
+                      {profile.lastPeriodDate ? format(profile.lastPeriodDate, "MMMM do, yyyy") : <span>Select start date</span>}
+                      <ChevronRight size={16} className="ml-auto opacity-40" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 rounded-2xl" align="start">
+                  <PopoverContent className="w-auto p-0 rounded-2xl border-rose-100" align="start">
                     <Calendar
                       mode="single"
                       selected={profile.lastPeriodDate ? new Date(profile.lastPeriodDate) : undefined}
@@ -153,14 +168,18 @@ export default function Dashboard() {
               </div>
 
               {cycleReminder && (
-                <div className="bg-rose-50 p-4 rounded-2xl flex items-start gap-3 border border-rose-100 animate-in fade-in slide-in-from-top-2">
-                  <Bell size={18} className="text-rose-500 shrink-0 mt-0.5" />
-                  <p className="text-xs text-rose-700 font-medium leading-relaxed">
+                <div className="bg-white/80 backdrop-blur-sm p-4 rounded-[2rem] flex items-center gap-4 border border-rose-100 shadow-sm animate-in fade-in zoom-in duration-500">
+                  <div className="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center shrink-0 border border-rose-100">
+                    <Bell size={24} className="text-rose-500 animate-pulse" />
+                  </div>
+                  <p className="text-xs text-rose-900 font-bold leading-tight">
                     {cycleReminder}
                   </p>
                 </div>
               )}
             </div>
+            {/* Decorative background element */}
+            <Heart size={150} className="absolute -right-20 -bottom-20 text-rose-100/50 -rotate-12 z-0" />
           </section>
         )}
 
