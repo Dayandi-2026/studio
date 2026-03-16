@@ -7,7 +7,7 @@ import { InsightsCard } from '@/components/dashboard/InsightsCard';
 import { WeeklyChart } from '@/components/dashboard/WeeklyChart';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
-import { Calendar as CalendarIcon, Plus, ChevronRight, LayoutList, Leaf, Heart, Bell, Sparkles, Moon, Sun } from 'lucide-react';
+import { Calendar as CalendarIcon, Plus, ChevronRight, LayoutList, Leaf, Heart, Bell, Sparkles, Moon, Sun, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { receivePersonalizedSkinInsights } from '@/ai/flows/receive-personalized-skin-insights';
 import Image from 'next/image';
@@ -15,9 +15,10 @@ import { format, addDays, differenceInDays } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
+import { toast } from '@/hooks/use-toast';
 
 export default function Dashboard() {
-  const { profile, meals, insights, saveDailyInsight, saveProfile } = useSkinwiseStore();
+  const { profile, meals, insights, saveDailyInsight, saveProfile, removeMeal } = useSkinwiseStore();
   const router = useRouter();
   const [activeDate] = useState(new Date().toLocaleDateString());
   const [generatingInsights, setGeneratingInsights] = useState(false);
@@ -135,6 +136,14 @@ export default function Dashboard() {
   };
 
   const cycleReminder = getCycleReminder();
+
+  const handleDeleteMeal = (id: string) => {
+    removeMeal(id);
+    toast({
+      title: "Meal Removed",
+      description: "Your stats have been updated.",
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background pb-12">
@@ -265,16 +274,26 @@ export default function Dashboard() {
               </div>
             ) : (
               todayMeals.map((meal) => (
-                <div key={meal.id} className="bg-white p-4 rounded-3xl shadow-sm border border-border flex gap-4 items-center">
+                <div key={meal.id} className="bg-white p-4 rounded-3xl shadow-sm border border-border flex gap-4 items-center group relative">
                   <div className="w-16 h-16 relative rounded-2xl overflow-hidden bg-muted shrink-0">
                     {meal.photoUrl && <Image src={meal.photoUrl} alt={meal.category} fill className="object-cover" />}
                   </div>
                   <div className="flex-1">
                     <div className="flex justify-between items-start">
                       <h4 className="font-semibold">{meal.category}</h4>
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest">
-                        {new Date(meal.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] text-muted-foreground uppercase tracking-widest">
+                          {new Date(meal.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="w-8 h-8 rounded-full text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => handleDeleteMeal(meal.id)}
+                        >
+                          <Trash2 size={14} />
+                        </Button>
+                      </div>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
                       {meal.foodItems.map(f => f.name).join(', ')}

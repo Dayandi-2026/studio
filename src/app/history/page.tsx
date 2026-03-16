@@ -3,11 +3,13 @@
 import { useSkinwiseStore } from '@/lib/store';
 import { Navbar } from '@/components/layout/Navbar';
 import { Card, CardContent } from '@/components/ui/card';
-import { History as HistoryIcon, Calendar as CalendarIcon, Droplets, Utensils } from 'lucide-react';
+import { History as HistoryIcon, Calendar as CalendarIcon, Droplets, Utensils, Trash2 } from 'lucide-react';
 import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/hooks/use-toast';
 
 export default function HistoryPage() {
-  const { meals } = useSkinwiseStore();
+  const { meals, removeMeal } = useSkinwiseStore();
 
   // Group meals by day
   const groupedMeals = meals.reduce((acc, meal) => {
@@ -18,6 +20,14 @@ export default function HistoryPage() {
   }, {} as Record<string, typeof meals>);
 
   const dates = Object.keys(groupedMeals).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+
+  const handleDeleteMeal = (id: string) => {
+    removeMeal(id);
+    toast({
+      title: "Meal Removed",
+      description: "Entry deleted from history.",
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -49,7 +59,7 @@ export default function HistoryPage() {
               
               <div className="grid gap-4">
                 {groupedMeals[date].map(meal => (
-                  <Card key={meal.id} className="border-none shadow-sm bg-white rounded-3xl overflow-hidden">
+                  <Card key={meal.id} className="border-none shadow-sm bg-white rounded-3xl overflow-hidden group relative">
                     <CardContent className="p-0 flex items-center gap-4">
                       <div className="w-24 h-24 relative bg-muted shrink-0">
                         {meal.photoUrl && <Image src={meal.photoUrl} alt={meal.category} fill className="object-cover" />}
@@ -57,9 +67,19 @@ export default function HistoryPage() {
                       <div className="pr-4 py-2 flex-1">
                         <div className="flex justify-between items-start">
                           <h4 className="font-bold">{meal.category}</h4>
-                          <span className="text-[10px] text-muted-foreground">
-                            {new Date(meal.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </span>
+                          <div className="flex items-center gap-1">
+                            <span className="text-[10px] text-muted-foreground">
+                              {new Date(meal.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="w-8 h-8 rounded-full text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => handleDeleteMeal(meal.id)}
+                            >
+                              <Trash2 size={12} />
+                            </Button>
+                          </div>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                           {meal.foodItems.map(f => f.name).join(', ')}

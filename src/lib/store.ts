@@ -38,6 +38,23 @@ export function useSkinwiseStore() {
     localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(updated));
   };
 
+  const removeMeal = (id: string) => {
+    const updated = meals.filter(m => m.id !== id);
+    setMeals(updated);
+    localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(updated));
+    
+    // Clear the insight for the day of the deleted meal so it can be recalculated if needed
+    // This is optional but ensures the AI advice matches the remaining meals
+    const mealToRemove = meals.find(m => m.id === id);
+    if (mealToRemove) {
+      const dateKey = new Date(mealToRemove.timestamp).toLocaleDateString();
+      const updatedInsights = { ...insights };
+      delete updatedInsights[dateKey];
+      setInsights(updatedInsights);
+      localStorage.setItem(STORAGE_KEYS.INSIGHTS, JSON.stringify(updatedInsights));
+    }
+  };
+
   const saveDailyInsight = (date: string, insight: DailyInsight) => {
     const updated = { ...insights, [date]: insight };
     setInsights(updated);
@@ -51,6 +68,7 @@ export function useSkinwiseStore() {
     loading,
     saveProfile,
     addMeal,
+    removeMeal,
     saveDailyInsight,
   };
 }
