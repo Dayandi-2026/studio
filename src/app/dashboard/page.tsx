@@ -27,7 +27,7 @@ export default function Dashboard() {
 
   // Real-time calculation of intake percentages
   const liveStats = useMemo(() => {
-    if (todayMeals.length === 0) return null;
+    if (todayMeals.length === 0) return { oilPercentage: 0, sugarPercentage: 0, dairyPercentage: 0, pimpleRisk: 0 };
 
     const totalOil = todayMeals.reduce((acc, m) => acc + m.foodItems.reduce((acc2, f) => {
       if (f.oilContentEstimate === 'High') return acc2 + 35;
@@ -54,12 +54,19 @@ export default function Dashboard() {
     const dairyPercentage = Math.min(100, totalDairy);
 
     let riskBase = (oilPercentage * 0.4) + (sugarPercentage * 0.3) + (dairyPercentage * 0.3);
-    if (profile?.skinType === 'Oily') riskBase *= 1.2;
+    if (profile?.skinType === 'Oily') riskBase *= 1.25;
     if (profile?.skinType === 'Dry') riskBase *= 0.8;
     const pimpleRisk = Math.min(100, Math.round(riskBase));
 
     return { oilPercentage, sugarPercentage, dairyPercentage, pimpleRisk };
   }, [todayMeals, profile?.skinType]);
+
+  // Dynamic Score Calculation (Lives here to be instant)
+  const liveHealthScore = useMemo(() => {
+    if (todayMeals.length === 0) return 100;
+    const impact = (liveStats.oilPercentage * 0.4) + (liveStats.sugarPercentage * 0.3) + (liveStats.dairyPercentage * 0.3);
+    return Math.max(0, Math.round(100 - impact));
+  }, [todayMeals, liveStats]);
 
   useEffect(() => {
     async function generateInsights() {
@@ -96,17 +103,14 @@ export default function Dashboard() {
             }),
           });
 
-          const baseScore = 95;
-          const finalScore = Math.max(0, Math.min(100, baseScore - ((liveStats?.pimpleRisk || 0) / 2)));
-
           saveDailyInsight(activeDate, {
             ...result,
             date: activeDate,
-            healthScore: finalScore,
-            oilPercentage: liveStats?.oilPercentage,
-            sugarPercentage: liveStats?.sugarPercentage,
-            dairyPercentage: liveStats?.dairyPercentage,
-            pimpleRisk: liveStats?.pimpleRisk,
+            healthScore: liveHealthScore,
+            oilPercentage: liveStats.oilPercentage,
+            sugarPercentage: liveStats.sugarPercentage,
+            dairyPercentage: liveStats.dairyPercentage,
+            pimpleRisk: liveStats.pimpleRisk,
           });
         } catch (error) {
           console.error("Failed to generate insights:", error);
@@ -116,7 +120,7 @@ export default function Dashboard() {
       }
     }
     generateInsights();
-  }, [todayMeals, currentInsight, profile, activeDate, saveDailyInsight, generatingInsights, liveStats]);
+  }, [todayMeals, currentInsight, profile, activeDate, saveDailyInsight, generatingInsights, liveStats, liveHealthScore]);
 
   const getCycleReminder = () => {
     if (!profile?.lastPeriodDate) return null;
@@ -154,8 +158,8 @@ export default function Dashboard() {
 
       <main className="px-6 pt-6 space-y-8 max-w-4xl mx-auto">
         <section className="grid md:grid-cols-2 gap-6">
-          <HealthScore score={currentInsight?.healthScore || 100} />
-          <InsightsCard insight={currentInsight || (liveStats ? { ...liveStats, date: activeDate, skinHealthAdvice: '', riskAssessment: '', portionControlRecommendations: '', healthScore: 100 } : null)} />
+          <HealthScore score={liveHealthScore} />
+          <InsightsCard insight={currentInsight || (todayMeals.length > 0 ? { ...liveStats, date: activeDate, skinHealthAdvice: '', riskAssessment: '', portionControlRecommendations: '', healthScore: liveHealthScore } : null)} />
         </section>
 
         {profile?.gender === 'Female' && (
