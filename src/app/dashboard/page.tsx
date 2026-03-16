@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Calendar, Plus, ChevronRight, LayoutList, Leaf, Heart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { receivePersonalizedSkinInsights } from '@/ai/flows/receive-personalized-skin-insights';
-import type { DailyInsight } from '@/lib/types';
 import Image from 'next/image';
 
 export default function Dashboard() {
@@ -84,7 +83,7 @@ export default function Dashboard() {
           <section className="bg-white p-6 rounded-3xl shadow-sm border border-border">
             <div className="flex items-center gap-2 mb-4">
               <Heart className="text-rose-500" size={18} />
-              <h3 className="text-sm font-semibold">Current Cycle Phase (Optional)</h3>
+              <h3 className="text-sm font-semibold">Monthly Status of Menstrual Cycle</h3>
             </div>
             <div className="flex flex-wrap gap-2">
               {[

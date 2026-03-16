@@ -46,6 +46,14 @@ export default function OnboardingPage() {
     router.push('/dashboard');
   };
 
+  const handleNumberChange = (field: 'age' | 'weight', value: string) => {
+    const numValue = value === '' ? 0 : parseInt(value, 10);
+    setFormData(prev => ({
+      ...prev,
+      [field]: isNaN(numValue) ? 0 : numValue
+    }));
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-md mx-auto">
       <div className="w-full flex justify-between items-center mb-8">
@@ -82,11 +90,8 @@ export default function OnboardingPage() {
                 <Input 
                   id="age" 
                   type="number" 
-                  value={formData.age === 0 ? '' : formData.age} 
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value);
-                    setFormData({...formData, age: isNaN(val) ? 0 : val});
-                  }}
+                  value={formData.age === 0 ? '' : formData.age.toString()} 
+                  onChange={(e) => handleNumberChange('age', e.target.value)}
                   className="rounded-xl"
                 />
               </div>
@@ -95,11 +100,8 @@ export default function OnboardingPage() {
                 <Input 
                   id="weight" 
                   type="number" 
-                  value={formData.weight === 0 ? '' : formData.weight} 
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value);
-                    setFormData({...formData, weight: isNaN(val) ? 0 : val});
-                  }}
+                  value={formData.weight === 0 ? '' : formData.weight.toString()} 
+                  onChange={(e) => handleNumberChange('weight', e.target.value)}
                   className="rounded-xl"
                 />
               </div>
