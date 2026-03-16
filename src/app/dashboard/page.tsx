@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSkinwiseStore } from '@/lib/store';
 import { HealthScore } from '@/components/dashboard/HealthScore';
 import { InsightsCard } from '@/components/dashboard/InsightsCard';
@@ -25,82 +26,85 @@ export default function Dashboard() {
   const todayMeals = meals.filter(m => new Date(m.timestamp).toLocaleDateString() === activeDate);
   const currentInsight = insights[activeDate];
 
+  // Real-time calculation of intake percentages
+  const liveStats = useMemo(() => {
+    if (todayMeals.length === 0) return null;
+
+    const totalOil = todayMeals.reduce((acc, m) => acc + m.foodItems.reduce((acc2, f) => {
+      if (f.oilContentEstimate === 'High') return acc2 + 35;
+      if (f.oilContentEstimate === 'Medium') return acc2 + 20;
+      if (f.oilContentEstimate === 'Low') return acc2 + 10;
+      return acc2;
+    }, 0), 0);
+
+    const totalSugar = todayMeals.reduce((acc, m) => acc + m.foodItems.reduce((acc2, f) => {
+      if (f.sugarContentEstimate === 'High') return acc2 + 35;
+      if (f.sugarContentEstimate === 'Medium') return acc2 + 20;
+      if (f.sugarContentEstimate === 'Low') return acc2 + 10;
+      return acc2;
+    }, 0), 0);
+
+    const totalDairy = todayMeals.reduce((acc, m) => acc + m.foodItems.reduce((acc2, f) => {
+      if (f.dairyContentEstimate === 'Present') return acc2 + 40;
+      if (f.dairyContentEstimate === 'Trace') return acc2 + 15;
+      return acc2;
+    }, 0), 0);
+
+    const oilPercentage = Math.min(100, totalOil);
+    const sugarPercentage = Math.min(100, totalSugar);
+    const dairyPercentage = Math.min(100, totalDairy);
+
+    let riskBase = (oilPercentage * 0.5) + (sugarPercentage * 0.3) + (dairyPercentage * 0.2);
+    if (profile?.skinType === 'Oily') riskBase *= 1.2;
+    if (profile?.skinType === 'Dry') riskBase *= 0.8;
+    const pimpleRisk = Math.min(100, Math.round(riskBase));
+
+    return { oilPercentage, sugarPercentage, dairyPercentage, pimpleRisk };
+  }, [todayMeals, profile?.skinType]);
+
   useEffect(() => {
     async function generateInsights() {
-      if (todayMeals.length > 0 && profile && !generatingInsights) {
-        // Calculate percentages based on today's meals
-        const totalOil = todayMeals.reduce((acc, m) => acc + m.foodItems.reduce((acc2, f) => {
-          if (f.oilContentEstimate === 'High') return acc2 + 35;
-          if (f.oilContentEstimate === 'Medium') return acc2 + 20;
-          if (f.oilContentEstimate === 'Low') return acc2 + 10;
-          return acc2;
-        }, 0), 0);
+      if (todayMeals.length > 0 && profile && !generatingInsights && !currentInsight) {
+        setGeneratingInsights(true);
+        try {
+          const result = await receivePersonalizedSkinInsights({
+            userProfile: {
+              age: profile.age,
+              weight: profile.weight,
+              skinType: profile.skinType,
+              healthIssues: profile.healthIssues,
+              menstrualCycleStatus: profile.menstrualCycleStatus === 'none' ? undefined : (profile.menstrualCycleStatus as any),
+            },
+            dailyMealsAnalysis: todayMeals.map(m => ({
+              mealType: m.category,
+              foodItems: m.foodItems.map(f => f.name),
+              oilContent: 'unknown' as any,
+              sugarContent: 'unknown' as any,
+              dairyContent: 'unknown' as any,
+            })),
+          });
 
-        const totalSugar = todayMeals.reduce((acc, m) => acc + m.foodItems.reduce((acc2, f) => {
-          if (f.sugarContentEstimate === 'High') return acc2 + 35;
-          if (f.sugarContentEstimate === 'Medium') return acc2 + 20;
-          if (f.sugarContentEstimate === 'Low') return acc2 + 10;
-          return acc2;
-        }, 0), 0);
+          const baseScore = 95;
+          const finalScore = Math.max(0, Math.min(100, baseScore - ((liveStats?.pimpleRisk || 0) / 2)));
 
-        const totalDairy = todayMeals.reduce((acc, m) => acc + m.foodItems.reduce((acc2, f) => {
-          if (f.dairyContentEstimate === 'Present') return acc2 + 40;
-          if (f.dairyContentEstimate === 'Trace') return acc2 + 15;
-          return acc2;
-        }, 0), 0);
-
-        const oilPercentage = Math.min(100, totalOil);
-        const sugarPercentage = Math.min(100, totalSugar);
-        const dairyPercentage = Math.min(100, totalDairy);
-
-        // Pimple risk calculation with skin type modifier
-        let riskBase = (oilPercentage * 0.5) + (sugarPercentage * 0.3) + (dairyPercentage * 0.2);
-        if (profile?.skinType === 'Oily') riskBase *= 1.2;
-        if (profile?.skinType === 'Dry') riskBase *= 0.8;
-        const pimpleRisk = Math.min(100, Math.round(riskBase));
-
-        if (!currentInsight) {
-          setGeneratingInsights(true);
-          try {
-            const result = await receivePersonalizedSkinInsights({
-              userProfile: {
-                age: profile.age,
-                weight: profile.weight,
-                skinType: profile.skinType,
-                healthIssues: profile.healthIssues,
-                menstrualCycleStatus: profile.menstrualCycleStatus === 'none' ? undefined : (profile.menstrualCycleStatus as any),
-              },
-              dailyMealsAnalysis: todayMeals.map(m => ({
-                mealType: m.category,
-                foodItems: m.foodItems.map(f => f.name),
-                oilContent: 'unknown' as any,
-                sugarContent: 'unknown' as any,
-                dairyContent: 'unknown' as any,
-              })),
-            });
-
-            const baseScore = 95;
-            const finalScore = Math.max(0, Math.min(100, baseScore - (pimpleRisk / 2)));
-
-            saveDailyInsight(activeDate, {
-              ...result,
-              date: activeDate,
-              healthScore: finalScore,
-              oilPercentage,
-              sugarPercentage,
-              dairyPercentage,
-              pimpleRisk,
-            });
-          } catch (error) {
-            console.error("Failed to generate insights:", error);
-          } finally {
-            setGeneratingInsights(false);
-          }
+          saveDailyInsight(activeDate, {
+            ...result,
+            date: activeDate,
+            healthScore: finalScore,
+            oilPercentage: liveStats?.oilPercentage,
+            sugarPercentage: liveStats?.sugarPercentage,
+            dairyPercentage: liveStats?.dairyPercentage,
+            pimpleRisk: liveStats?.pimpleRisk,
+          });
+        } catch (error) {
+          console.error("Failed to generate insights:", error);
+        } finally {
+          setGeneratingInsights(false);
         }
       }
     }
     generateInsights();
-  }, [todayMeals, currentInsight, profile, activeDate, saveDailyInsight, generatingInsights]);
+  }, [todayMeals, currentInsight, profile, activeDate, saveDailyInsight, generatingInsights, liveStats]);
 
   const getCycleReminder = () => {
     if (!profile?.lastPeriodDate) return null;
@@ -139,7 +143,7 @@ export default function Dashboard() {
       <main className="px-6 pt-6 space-y-8 max-w-4xl mx-auto">
         <section className="grid md:grid-cols-2 gap-6">
           <HealthScore score={currentInsight?.healthScore || 100} />
-          <InsightsCard insight={currentInsight || null} />
+          <InsightsCard insight={currentInsight || (liveStats ? { ...liveStats, date: activeDate, skinHealthAdvice: '', riskAssessment: '', portionControlRecommendations: '', healthScore: 100 } : null)} />
         </section>
 
         {profile?.gender === 'Female' && (

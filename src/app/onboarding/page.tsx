@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -47,7 +48,11 @@ export default function OnboardingPage() {
   };
 
   const handleNumberChange = (field: 'age' | 'weight', value: string) => {
-    const numValue = value === '' ? 0 : parseInt(value, 10);
+    if (value === '') {
+      setFormData(prev => ({ ...prev, [field]: 0 }));
+      return;
+    }
+    const numValue = parseInt(value, 10);
     setFormData(prev => ({
       ...prev,
       [field]: isNaN(numValue) ? 0 : numValue
@@ -90,9 +95,10 @@ export default function OnboardingPage() {
                 <Input 
                   id="age" 
                   type="number" 
-                  value={formData.age === 0 ? '' : formData.age.toString()} 
+                  value={formData.age || ''} 
                   onChange={(e) => handleNumberChange('age', e.target.value)}
                   className="rounded-xl"
+                  placeholder="Enter your age"
                 />
               </div>
               <div className="space-y-2">
@@ -100,9 +106,10 @@ export default function OnboardingPage() {
                 <Input 
                   id="weight" 
                   type="number" 
-                  value={formData.weight === 0 ? '' : formData.weight.toString()} 
+                  value={formData.weight || ''} 
                   onChange={(e) => handleNumberChange('weight', e.target.value)}
                   className="rounded-xl"
+                  placeholder="Enter your weight"
                 />
               </div>
               <div className="space-y-3">
